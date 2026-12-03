@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Sketch Studio - Class 5 Drawing Fun!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka for playful kid-friendly headings & Nunito for crisp text -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for colorful icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js for fun, gentle sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f9ff;
+            background-image: radial-gradient(#bae6fd 2px, transparent 2px);
+            background-size: 28px 28px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        h1, h2, h3, .font-fun {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Bouncy 3D Toy Buttons */
+        .toy-btn {
+            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+        }
+        .toy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15);
+        }
+        .toy-btn:active, .toy-btn.active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        /* Active Tool Ring */
+        .tool-active {
+            ring: 4px;
+            outline: 4px solid #facc15;
+            background-color: #fef08a !important;
+            color: #854d0e !important;
+        }
+
+        /* Color Swatch Bounce */
+        .swatch-btn {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .swatch-btn:hover {
+            transform: scale(1.18) rotate(6deg);
+        }
+        .swatch-active {
+            transform: scale(1.22);
+            outline: 3px solid #1e293b;
+            outline-offset: 2px;
+        }
+
+        /* Custom Canvas Cursor */
+        #drawingCanvas {
+            cursor: crosshair;
+            touch-action: none; /* Prevents scrolling while drawing on tablets/phones */
+        }
+
+        /* Custom Scrollbar for Reference Gallery */
+        ::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e0f2fe;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #7dd3fc;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #38bdf8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <!-- Top Fun Header -->
+    <header class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white py-3 px-4 sm:px-6 shadow-lg rounded-b-3xl mx-1 sm:mx-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Title -->
+            <div class="flex items-center gap-3">
+                <div class="bg-yellow-300 text-indigo-700 w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shadow-md transform -rotate-6">
+                    <i class="fa-solid fa-palette"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-wide flex items-center gap-2">
+                        Super Sketch Studio
+                        <span class="bg-yellow-300 text-indigo-900 text-xs px-2.5 py-0.5 rounded-full font-extrabold uppercase tracking-wider">Class 5</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-indigo-100 font-semibold">Look at the picture & draw your own masterpiece!</p>
+                </div>
+            </div>
+
+            <!-- Action Controls (Undo, Clear, Save, Sound) -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="soundToggleBtn" onclick="toggleSound()" title="Toggle Fun Sounds"
+                    class="toy-btn bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-2xl font-bold text-sm flex items-center gap-1.5 backdrop-blur-sm">
+                    <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                    <span class="hidden md:inline">Sounds On</span>
+                </button>
+
+                <button onclick="undoLast()" title="Undo Last Stroke"
+                    class="toy-btn bg-amber-400 hover:bg-amber-300 text-amber-950 px-3.5 py-2 rounded-2xl font-bold text-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>Undo</span>
+                </button>
+
+                <button onclick="confirmClearCanvas()" title="Start Fresh"
+                    class="toy-btn bg-rose-500 hover:bg-rose-400 text-white px-3.5 py-2 rounded-2xl font-bold text-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span>Clear</span>
+                </button>
+
+                <button onclick="downloadDrawing()" title="Save Your Art!"
+                    class="toy-btn bg-emerald-400 hover:bg-emerald-300 text-emerald-950 px-4 py-2 rounded-2xl font-extrabold text-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Save Art!</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- LEFT COLUMN: Reference Picture Viewer (Look & Draw!) -->
+        <section class="lg:col-span-4 bg-white rounded-3xl p-4 shadow-xl border-4 border-sky-200 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg sm:text-xl font-bold text-sky-700 flex items-center gap-2">
+                    <span class="text-2xl">👀</span> Look & Draw!
+                </h2>
+                <span id="difficultyBadge" class="bg-emerald-100 text-emerald-700 text-xs font-extrabold px-3 py-1 rounded-full">
+                    ⭐ Easy & Fun
+                </span>
+            </div>
+
+            <!-- Main Reference Image Card -->
+            <div class="relative rounded-2xl overflow-hidden bg-sky-50 border-2 border-sky-100 aspect-[4/3] group shadow-inner">
+                <img id="referenceImage"
+                     src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80"
+                     alt="Cute Cat Reference"
+                     onerror="this.src='https://placehold.co/600x450/e0f2fe/0369a1?text=Cute+Cat+Reference'"
+                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+                
+                <!-- Fun Tip Overlay -->
+                <div class="absolute bottom-2 left-2 right-2 bg-white/90 backdrop-blur-md px-3 py-2 rounded-xl shadow-sm border border-sky-100">
+                    <p id="referenceTitle" class="font-fun font-bold text-sky-900 text-sm">🐱 Cute Curious Cat</p>
+                    <p id="referenceTip" class="text-xs text-slate-600 font-semibold">Tip: Start with a big circle head and two triangle ears!</p>
+                </div>
+            </div>
+
+            <!-- Quick Toggle: Trace Helper or Side-by-Side -->
+            <div class="flex items-center justify-between bg-amber-50 border-2 border-amber-200 rounded-2xl p-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">✨</span>
+                    <div>
+                        <p class="text-xs font-extrabold text-amber-900">Magic Tracing Helper</p>
+                        <p class="text-[11px] text-amber-700 font-semibold">Show faint picture on canvas</p>
+                    </div>
+                </div>
+                <button id="traceToggleBtn" onclick="toggleTraceHelper()"
+                    class="toy-btn bg-amber-400 text-amber-950 text-xs font-extrabold px-3 py-1.5 rounded-xl">
+                    OFF
+                </button>
+            </div>
+
+            <!-- Picture Selector Thumbnails (Educational Unsplash Themes) -->
+            <div>
+                <p class="text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">Pick a Picture to Draw:</p>
+                <div id="galleryGrid" class="grid grid-cols-3 gap-2">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Tools + Canvas -->
+        <section class="lg:col-span-8 flex flex-col gap-3">
+
+            <!-- Fun Toolbar -->
+            <div class="bg-white rounded-3xl p-3 sm:p-4 shadow-xl border-4 border-purple-200 flex flex-col gap-3">
+                
+                <!-- Row 1: Brushes & Tools -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-extrabold text-purple-700 uppercase tracking-wider mr-1">Tools:</span>
+                        
+                        <button onclick="selectTool('pen')" id="tool-pen"
+                            class="toy-btn tool-active bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-pen"></i>
+                            <span>Marker</span>
+                        </button>
+
+                        <button onclick="selectTool('brush')" id="tool-brush"
+                            class="toy-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-paintbrush"></i>
+                            <span>Soft Brush</span>
+                        </button>
+
+                        <button onclick="selectTool('crayon')" id="tool-crayon"
+                            class="toy-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Rainbow</span>
+                        </button>
+
+                        <button onclick="selectTool('spray')" id="tool-spray"
+                            class="toy-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-spray-can-sparkles"></i>
+                            <span>Spray</span>
+                        </button>
+
+                        <button onclick="selectTool('sticker')" id="tool-sticker"
+                            class="toy-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5">
+                            <span class="text-base">⭐</span>
+                            <span>Stickers</span>
+                        </button>
+
+                        <button onclick="selectTool('eraser')" id="tool-eraser"
+                            class="toy-btn bg-pink-100 hover:bg-pink-200 text-pink-800 px-3 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-eraser"></i>
+                            <span>Eraser</span>
+                        </button>
+                    </div>
+
+                    <!-- Pen / Brush Size Selector -->
+                    <div class="flex items-center gap-2 bg-purple-50 px-3 py-1.5 rounded-2xl border border-purple-100">
+                        <span class="text-xs font-extrabold text-purple-700">Size:</span>
+                        <button onclick="setBrushSize(4, this)" class="size-btn w-7 h-7 rounded-full bg-white border-2 border-purple-200 flex items-center justify-center hover:bg-purple-100" title="Tiny">
+                            <span class="w-1.5 h-1.5 rounded-full bg-slate-800 block"></span>
+                        </button>
+                        <button onclick="setBrushSize(10, this)" class="size-btn w-7 h-7 rounded-full bg-purple-600 border-2 border-purple-600 flex items-center justify-center ring-2 ring-yellow-400" title="Medium">
+                            <span class="w-3 h-3 rounded-full bg-white block"></span>
+                        </button>
+                        <button onclick="setBrushSize(20, this)" class="size-btn w-7 h-7 rounded-full bg-white border-2 border-purple-200 flex items-center justify-center hover:bg-purple-100" title="Big">
+                            <span class="w-4 h-4 rounded-full bg-slate-800 block"></span>
+                        </button>
+                        <button onclick="setBrushSize(34, this)" class="size-btn w-7 h-7 rounded-full bg-white border-2 border-purple-200 flex items-center justify-center hover:bg-purple-100" title="Super Huge">
+                            <span class="w-5 h-5 rounded-full bg-slate-800 block"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sticker Picker Bar (Shown when Sticker tool is active) -->
+                <div id="stickerBar" class="hidden bg-amber-50 border-2 border-amber-200 rounded-2xl p-2 flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-extrabold text-amber-800 px-1">Pick a Fun Stamp:</span>
+                    <div id="stickerList" class="flex flex-wrap gap-1.5 text-xl">
+                        <!-- Stickers injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Row 2: Bright Kid-Friendly Color Palette -->
+                <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+                    <span class="text-xs font-extrabold text-purple-700 uppercase tracking-wider mr-1">Colors:</span>
+                    <div id="colorPalette" class="flex flex-wrap items-center gap-2">
+                        <!-- Colors injected via JS -->
+                    </div>
+                    <!-- Custom Color Picker -->
+                    <label class="ml-auto flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-xl cursor-pointer text-xs font-bold text-slate-700" title="Pick Any Color">
+                        <span>🎨 More</span>
+                        <input type="color" id="customColorPicker" value="#ef4444" class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Drawing Board Container -->
+            <div class="relative bg-white rounded-3xl p-2 sm:p-3 shadow-xl border-4 border-emerald-300">
+                <!-- Decorative Notebook Spirals on top -->
+                <div class="flex justify-around px-6 -mt-5 mb-1 pointer-events-none">
+                    <span class="w-4 h-6 bg-slate-300 rounded-full border-2 border-slate-400 shadow-sm"></span>
+                    <span class="w-4 h-6 bg-slate-300 rounded-full border-2 border-slate-400 shadow-sm"></span>
+                    <span class="w-4 h-6 bg-slate-300 rounded-full border-2 border-slate-400 shadow-sm"></span>
+                    <span class="w-4 h-6 bg-slate-300 rounded-full border-2 border-slate-400 shadow-sm"></span>
+                    <span class="w-4 h-6 bg-slate-300 rounded-full border-2 border-slate-400 shadow-sm"></span>
+                    <span class="w-4 h-6 bg-slate-300 rounded-full border-2 border-slate-400 shadow-sm hidden sm:block"></span>
+                    <span class="w-4 h-6 bg-slate-300 rounded-full border-2 border-slate-400 shadow-sm hidden sm:block"></span>
+                </div>
+
+                <!-- Canvas Wrapper -->
+                <div id="canvasWrapper" class="relative w-full h-[380px] sm:h-[460px] rounded-2xl overflow-hidden bg-white border-2 border-dashed border-slate-200">
+                    <!-- Optional Faint Tracing Overlay Image -->
+                    <img id="traceOverlayImg"
+                         src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80"
+                         alt="Tracing Guide"
+                         class="hidden absolute inset-0 w-full h-full object-contain opacity-20 pointer-events-none select-none">
+                    
+                    <!-- Main HTML5 Drawing Canvas -->
+                    <canvas id="drawingCanvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <!-- Fun Encouragement Footer Bar -->
+                <div class="mt-2 flex items-center justify-between px-2 text-xs font-bold text-slate-500">
+                    <span id="statusMessage" class="text-emerald-700 flex items-center gap-1.5">
+                        <span>🌟</span> Ready to draw! Pick a color and start sketching!
+                    </span>
+                    <button onclick="giveStarReward()" class="toy-btn bg-yellow-300 hover:bg-yellow-200 text-yellow-950 px-3 py-1 rounded-xl font-extrabold text-xs flex items-center gap-1">
+                        <span>🎉</span> I'm Done! Celebrate!
+                    </button>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Custom Modal Dialog (Replaces alert() and confirm()) -->
+    <div id="customModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-yellow-300 text-center transform transition-all scale-100">
+            <div id="modalEmoji" class="text-5xl mb-3">🎨</div>
+            <h3 id="modalTitle" class="font-fun text-2xl font-bold text-slate-800 mb-2">Clear Your Drawing?</h3>
+            <p id="modalMessage" class="text-sm text-slate-600 font-semibold mb-6">This will erase everything on your paper so you can start a brand new picture!</p>
+            <div id="modalButtons" class="flex items-center justify-center gap-3">
+                <!-- Buttons injected dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * SUPER SKETCH STUDIO - CLASS 5 EDUCATIONAL DRAWING APP
+         * Features:
+         * - Educational Unsplash Reference Gallery with drawing tips
+         * - Multiple kid-friendly tools: Marker, Soft Brush, Rainbow Magic Pen, Spray Can, Emoji Stickers, Eraser
+         * - 4 Pen/Brush sizes + vibrant color palette
+         * - Magic Tracing Helper overlay
+         * - Undo stack, Clear confirmation modal, Download artwork as PNG
+         * - Gentle synthesizer sound effects via Tone.js
+         */
+
+        // --- 1. EDUCATIONAL UNSPLASH PICTURE GALLERY ---
+        const referencePictures = [
+            {
+                id: 'cat',
+                title: '🐱 Cute Curious Cat',
+                difficulty: '⭐ Easy & Fun',
+                tip: 'Tip: Draw a round head, two pointy triangle ears, and long whiskers!',
+                url: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'dog',
+                title: '🐶 Happy Golden Puppy',
+                difficulty: '⭐ Easy & Fun',
+                tip: 'Tip: Draw floppy ears, a big round nose, and a happy smiling tongue!',
+                url: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'butterfly',
+                title: '🦋 Colorful Butterfly',
+                difficulty: '⭐⭐ Medium',
+                tip: 'Tip: Draw a thin body first, then make matching wings on both sides!',
+                url: 'https://images.unsplash.com/photo-1452570053594-1b985d6ea890?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'balloon',
+                title: '🎈 Hot Air Balloon',
+                difficulty: '⭐ Easy & Fun',
+                tip: 'Tip: Draw a giant upside-down teardrop with bright stripes and a tiny basket!',
+                url: 'https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'fish',
+                title: '🐠 Ocean Clownfish',
+                difficulty: '⭐ Easy & Fun',
+                tip: 'Tip: Draw an oval fish body, white stripes, and add blue bubbles around it!',
+                url: 'https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'sunflower',
+                title: '🌻 Bright Sunflower',
+                difficulty: '⭐ Easy & Fun',
+                tip: 'Tip: Make a brown circle in the middle and lots of yellow petals all around!',
+                url: 'https://images.unsplash.com/photo-1597848212624-a19eb35e2651?auto=format&fit=crop&w=600&q=80'
+            }
+        ];
+
+        // --- 2. KID-FRIENDLY COLORS & STICKERS ---
+        const colorSwatches = [
+            { name: 'Black', hex: '#1e293b' },
+            { name: 'Red', hex: '#ef4444' },
+            { name: 'Orange', hex: '#f97316' },
+            { name: 'Yellow', hex: '#eab308' },
+            { name: 'Green', hex: '#22c55e' },
+            { name: 'Sky Blue', hex: '#0ea5e9' },
+            { name: 'Royal Blue', hex: '#3b82f6' },
+            { name: 'Purple', hex: '#a855f7' },
+            { name: 'Pink', hex: '#ec4899' },
+            { name: 'Brown', hex: '#854d0e' }
+        ];
+
+        const funStickers = ['⭐', '🌈', '❤️', '☀️', '🌸', '🦋', '🚀', '🐱', '🐶', '🍎', '🎈', '👑'];
+
+        // --- 3. APPLICATION STATE ---
+        const state = {
+            isDrawing: false,
+            tool: 'pen',          // 'pen' | 'brush' | 'crayon' | 'spray' | 'sticker' | 'eraser'
+            color: '#1e293b',
+            size: 10,
+            selectedSticker: '⭐',
+            rainbowHue: 0,
+            lastX: 0,
+            lastY: 0,
+            undoStack: [],
+            maxUndo: 15,
+            traceEnabled: false,
+            soundEnabled: true
+        };
+
+        // --- 4. DOM ELEMENTS ---
+        const canvas = document.getElementById('drawingCanvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const canvasWrapper = document.getElementById('canvasWrapper');
+
+        // --- 5. SOUND EFFECTS (Tone.js) ---
+        let synth = null;
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.01, decay: 0.1, sustain: 0.05, release: 0.2 }
+                }).toDestination();
+                synth.volume.value = -12;
+            }
+        }
+
+        function playSound(note = 'C5', duration = '16n') {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (synth) {
+                    synth.triggerAttackRelease(note, duration);
+                }
+            } catch (e) {
+                // Ignore audio errors if browser blocks autoplay before interaction
+            }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            const btn = document.getElementById('soundToggleBtn');
+            if (state.soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                btn.querySelector('span').textContent = 'Sounds On';
+                playSound('E5');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark';
+                btn.querySelector('span').textContent = 'Muted';
+            }
+        }
+
+        // --- 6. INITIALIZE UI & GALLERY ---
+        function initUI() {
+            // Render Unsplash Reference Gallery Thumbnails
+            const galleryGrid = document.getElementById('galleryGrid');
+            galleryGrid.innerHTML = referencePictures.map((pic, index) => `
+                <button onclick="selectReferencePicture(${index})" id="ref-thumb-${index}"
+                    class="toy-btn relative rounded-xl overflow-hidden border-2 ${index === 0 ? 'border-sky-500 ring-2 ring-sky-300' : 'border-slate-200'} aspect-square group">
+                    <img src="${pic.url}" alt="${pic.title}"
+                         onerror="this.src='https://placehold.co/200x200/e0f2fe/0369a1?text=Art'"
+                         class="w-full h-full object-cover group-hover:scale-110 transition-transform">
+                </button>
+            `).join('');
+
+            // Render Color Swatches
+            const paletteEl = document.getElementById('colorPalette');
+            paletteEl.innerHTML = colorSwatches.map((swatch, idx) => `
+                <button onclick="selectColor('${swatch.hex}', this)" title="${swatch.name}"
+                    style="background-color: ${swatch.hex};"
+                    class="swatch-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full shadow-sm border-2 border-white ${idx === 0 ? 'swatch-active' : ''}">
+                </button>
+            `).join('');
+
+            // Custom Color Picker Listener
+            document.getElementById('customColorPicker').addEventListener('input', (e) => {
+                selectColor(e.target.value, null);
+            });
+
+            // Render Sticker Buttons
+            const stickerListEl = document.getElementById('stickerList');
+            stickerListEl.innerHTML = funStickers.map((emoji, idx) => `
+                <button onclick="selectSticker('${emoji}', this)"
+                    class="sticker-choice w-9 h-9 rounded-xl flex items-center justify-center hover:bg-amber-200 transition ${idx === 0 ? 'bg-amber-300 ring-2 ring-amber-500' : 'bg-white'}">
+                    ${emoji}
+                </button>
+            `).join('');
+        }
+
+        // --- 7. CANVAS SIZING & RESPONSIVE HANDLING ---
+        function resizeCanvas(preserveContent = true) {
+            const rect = canvasWrapper.getBoundingClientRect();
+            let tempCanvas = null;
+
+            if (preserveContent && canvas.width > 0 && canvas.height > 0) {
+                tempCanvas = document.createElement('canvas');
+                tempCanvas.width = canvas.width;
+                tempCanvas.height = canvas.height;
+                tempCanvas.getContext('2d').drawImage(canvas, 0, 0);
+            }
+
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+
+            // Fill crisp white background so downloaded PNGs aren't transparent
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (tempCanvas) {
+                ctx.drawImage(tempCanvas, 0, 0);
+            }
+        }
+
+        // Save snapshot for Undo
+        function saveUndoState() {
+            if (state.undoStack.length >= state.maxUndo) {
+                state.undoStack.shift();
+            }
+            state.undoStack.push(canvas.toDataURL());
+        }
+
+        function undoLast() {
+            if (state.undoStack.length === 0) {
+                updateStatus('Nothing to undo yet! Start drawing first 😊');
+                return;
+            }
+            playSound('G4');
+            const previousDataUrl = state.undoStack.pop();
+            const img = new Image();
+            img.onload = () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0);
+            };
+            img.src = previousDataUrl;
+            updateStatus('Oops fixed! Last stroke undone 👍');
+        }
+
+        // --- 8. REFERENCE PICTURE & TRACING CONTROLS ---
+        function selectReferencePicture(index) {
+            const pic = referencePictures[index];
+            if (!pic) return;
+
+            playSound('A5');
+            document.getElementById('referenceImage').src = pic.url;
+            document.getElementById('traceOverlayImg').src = pic.url;
+            document.getElementById('referenceTitle').textContent = pic.title;
+            document.getElementById('referenceTip').textContent = pic.tip;
+            document.getElementById('difficultyBadge').textContent = pic.difficulty;
+
+            // Update thumbnail active border
+            referencePictures.forEach((_, i) => {
+                const thumb = document.getElementById(`ref-thumb-${i}`);
+                if (i === index) {
+                    thumb.classList.add('border-sky-500', 'ring-2', 'ring-sky-300');
+                    thumb.classList.remove('border-slate-200');
+                } else {
+                    thumb.classList.remove('border-sky-500', 'ring-2', 'ring-sky-300');
+                    thumb.classList.add('border-slate-200');
+                }
+            });
+
+            updateStatus(`New picture loaded: ${pic.title}! Have fun drawing!`);
+        }
+
+        function toggleTraceHelper() {
+            state.traceEnabled = !state.traceEnabled;
+            const overlay = document.getElementById('traceOverlayImg');
+            const btn = document.getElementById('traceToggleBtn');
+
+            if (state.traceEnabled) {
+                overlay.classList.remove('hidden');
+                btn.textContent = 'ON';
+                btn.classList.remove('bg-amber-400', 'text-amber-950');
+                btn.classList.add('bg-emerald-500', 'text-white');
+                playSound('C6');
+                updateStatus('✨ Magic Tracing Helper is ON! Trace right over the faint lines!');
+            } else {
+                overlay.classList.add('hidden');
+                btn.textContent = 'OFF';
+                btn.classList.remove('bg-emerald-500', 'text-white');
+                btn.classList.add('bg-amber-400', 'text-amber-950');
+                playSound('G4');
+                updateStatus('Magic Tracing Helper turned OFF.');
+            }
+        }
+
+        // --- 9. TOOL, COLOR & SIZE SELECTION ---
+        function selectTool(toolName) {
+            state.tool = toolName;
+            playSound('E5');
+
+            // Update active button style
+            document.querySelectorAll('[id^="tool-"]').forEach(btn => btn.classList.remove('tool-active'));
+            const activeBtn = document.getElementById(`tool-${toolName}`);
+            if (activeBtn) activeBtn.classList.add('tool-active');
+
+            // Show/hide sticker bar
+            const stickerBar = document.getElementById('stickerBar');
+            if (toolName === 'sticker') {
+                stickerBar.classList.remove('hidden');
+                updateStatus(`Tap anywhere on the canvas to stamp ${state.selectedSticker}!`);
+            } else {
+                stickerBar.classList.add('hidden');
+                const names = {
+                    pen: 'Marker Pen',
+                    brush: 'Soft Paint Brush',
+                    crayon: 'Magic Rainbow Pen',
+                    spray: 'Color Spray Can',
+                    eraser: 'Magic Eraser'
+                };
+                updateStatus(`Selected: ${names[toolName] || toolName}`);
+            }
+        }
+
+        function selectColor(hex, btnEl) {
+            state.color = hex;
+            playSound('D5');
+
+            // Switch back to pen if currently using eraser
+            if (state.tool === 'eraser') {
+                selectTool('pen');
+            }
+
+            document.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('swatch-active'));
+            if (btnEl) {
+                btnEl.classList.add('swatch-active');
+            }
+        }
+
+        function setBrushSize(newSize, btnEl) {
+            state.size = newSize;
+            playSound('F5');
+
+            document.querySelectorAll('.size-btn').forEach(btn => {
+                btn.className = 'size-btn w-7 h-7 rounded-full bg-white border-2 border-purple-200 flex items-center justify-center hover:bg-purple-100';
+                btn.querySelector('span').classList.remove('bg-white');
+                btn.querySelector('span').classList.add('bg-slate-800');
+            });
+
+            if (btnEl) {
+                btnEl.className = 'size-btn w-7 h-7 rounded-full bg-purple-600 border-2 border-purple-600 flex items-center justify-center ring-2 ring-yellow-400';
+                btnEl.querySelector('span').classList.remove('bg-slate-800');
+                btnEl.querySelector('span').classList.add('bg-white');
+            }
+        }
+
+        function selectSticker(emoji, btnEl) {
+            state.selectedSticker = emoji;
+            playSound('G5');
+            document.querySelectorAll('.sticker-choice').forEach(b => {
+                b.classList.remove('bg-amber-300', 'ring-2', 'ring-amber-500');
+                b.classList.add('bg-white');
+            });
+            if (btnEl) {
+                btnEl.classList.remove('bg-white');
+                btnEl.classList.add('bg-amber-300', 'ring-2', 'ring-amber-500');
+            }
+            updateStatus(`Ready to stamp ${emoji}! Tap on the paper!`);
+        }
+
+        // --- 10. DRAWING ENGINE (Mouse & Touch) ---
+        function getCoordinates(e) {
+            const rect = canvas.getBoundingClientRect();
+            if (e.touches && e.touches.length > 0) {
+                return {
+                    x: e.touches[0].clientX - rect.left,
+                    y: e.touches[0].clientY - rect.top
+                };
+            }
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+
+        function startDrawing(e) {
+            e.preventDefault();
+            const pos = getCoordinates(e);
+            saveUndoState();
+
+            if (state.tool === 'sticker') {
+                stampSticker(pos.x, pos.y);
+                return;
+            }
+
+            state.isDrawing = true;
+            state.lastX = pos.x;
+            state.lastY = pos.y;
+
+            // Draw a single dot on click/tap
+            drawStep(pos.x, pos.y);
+        }
+
+        function draw(e) {
+            if (!state.isDrawing) return;
+            e.preventDefault();
+            const pos = getCoordinates(e);
+            drawStep(pos.x, pos.y);
+            state.lastX = pos.x;
+            state.lastY = pos.y;
+        }
+
+        function stopDrawing() {
+            if (state.isDrawing) {
+                state.isDrawing = false;
+                ctx.beginPath();
+            }
+        }
+
+        function drawStep(x, y) {
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            if (state.tool === 'pen') {
+                ctx.globalAlpha = 1.0;
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = state.color;
+                ctx.lineWidth = state.size;
+                ctx.beginPath();
+                ctx.moveTo(state.lastX, state.lastY);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+            } 
+            else if (state.tool === 'brush') {
+                ctx.globalAlpha = 0.45;
+                ctx.shadowBlur = state.size * 0.5;
+                ctx.shadowColor = state.color;
+                ctx.strokeStyle = state.color;
+                ctx.lineWidth = state.size * 1.3;
+                ctx.beginPath();
+                ctx.moveTo(state.lastX, state.lastY);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+                ctx.globalAlpha = 1.0;
+                ctx.shadowBlur = 0;
+            } 
+            else if (state.tool === 'crayon') {
+                // Magic Rainbow Cycling Color
+                state.rainbowHue = (state.rainbowHue + 6) % 360;
+                ctx.globalAlpha = 1.0;
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = `hsl(${state.rainbowHue}, 90%, 50%)`;
+                ctx.lineWidth = state.size;
+                ctx.beginPath();
+                ctx.moveTo(state.lastX, state.lastY);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+            } 
+            else if (state.tool === 'spray') {
+                ctx.fillStyle = state.color;
+                const density = state.size * 2;
+                const radius = state.size * 1.4;
+                for (let i = 0; i < density; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const dist = Math.random() * radius;
+                    const offsetX = Math.cos(angle) * dist;
+                    const offsetY = Math.sin(angle) * dist;
+                    ctx.fillRect(x + offsetX, y + offsetY, 2, 2);
+                }
+            } 
+            else if (state.tool === 'eraser') {
+                ctx.globalAlpha = 1.0;
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = state.size * 1.6;
+                ctx.beginPath();
+                ctx.moveTo(state.lastX, state.lastY);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+            }
+        }
+
+        function stampSticker(x, y) {
+            playSound('C6');
+            const fontSize = Math.max(28, state.size * 2.5);
+            ctx.font = `${fontSize}px serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(state.selectedSticker, x, y);
+        }
+
+        // Attach Mouse & Touch Event Listeners
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        window.addEventListener('mouseup', stopDrawing);
+
+        canvas.addEventListener('touchstart', startDrawing, { passive: false });
+        canvas.addEventListener('touchmove', draw, { passive: false });
+        window.addEventListener('touchend', stopDrawing);
+
+        // --- 11. CLEAR, DOWNLOAD & CELEBRATION MODALS ---
+        function showModal({ emoji, title, message, buttons }) {
+            const modal = document.getElementById('customModal');
+            document.getElementById('modalEmoji').textContent = emoji;
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+
+            const btnContainer = document.getElementById('modalButtons');
+            btnContainer.innerHTML = '';
+            buttons.forEach(btn => {
+                const button = document.createElement('button');
+                button.className = `toy-btn px-5 py-2.5 rounded-2xl font-extrabold text-sm ${btn.classes}`;
+                button.textContent = btn.label;
+                button.onclick = () => {
+                    closeModal();
+                    if (btn.onClick) btn.onClick();
+                };
+                btnContainer.appendChild(button);
+            });
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('customModal').classList.add('hidden');
+        }
+
+        function confirmClearCanvas() {
+            playSound('E4');
+            showModal({
+                emoji: '🧹',
+                title: 'Start a Fresh Paper?',
+                message: 'Are you sure you want to erase your drawing and start over?',
+                buttons: [
+                    {
+                        label: 'Keep Drawing',
+                        classes: 'bg-slate-200 text-slate-800 hover:bg-slate-300'
+                    },
+                    {
+                        label: 'Yes, Clear It!',
+                        classes: 'bg-rose-500 text-white hover:bg-rose-400',
+                        onClick: () => {
+                            saveUndoState();
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, canvas.width, canvas.height);
+                            playSound('C4');
+                            updateStatus('✨ Clean white paper ready! What will you draw next?');
+                        }
+                    }
+                ]
+            });
+        }
+
+        function downloadDrawing() {
+            playSound('G5');
+            try {
+                const link = document.createElement('a');
+                link.download = 'My_Super_Sketch_Class5.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                updateStatus('🎉 Awesome! Your drawing has been saved to your computer!');
+            } catch (err) {
+                updateStatus('Oops! Could not save the image right now.');
+            }
+        }
+
+        function giveStarReward() {
+            playSound(['C5', 'E5', 'G5', 'C6'], '8n');
+            const praises = [
+                'Amazing job, Super Artist! Your colors and shapes look fantastic!',
+                'Wow! That belongs in an art museum! Keep up the awesome creativity!',
+                'Brilliant work! You are a Class 5 Master Artist!'
+            ];
+            const randomPraise = praises[Math.floor(Math.random() * praises.length)];
+
+            showModal({
+                emoji: '🏆',
+                title: '5-Star Masterpiece!',
+                message: randomPraise,
+                buttons: [
+                    {
+                        label: 'Keep Coloring!',
+                        classes: 'bg-sky-500 text-white hover:bg-sky-400'
+                    },
+                    {
+                        label: 'Save My Art!',
+                        classes: 'bg-emerald-400 text-emerald-950 hover:bg-emerald-300',
+                        onClick: downloadDrawing
+                    }
+                ]
+            });
+        }
+
+        function updateStatus(msg) {
+            document.getElementById('statusMessage').innerHTML = `<span>🌟</span> ${msg}`;
+        }
+
+        // --- 12. BOOTSTRAP ON WINDOW LOAD ---
+        window.onload = function () {
+            initUI();
+            resizeCanvas(false);
+        };
+
+        window.addEventListener('resize', () => {
+            resizeCanvas(true);
+        });
+    </script>
+</body>
+</html>
