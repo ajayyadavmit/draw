@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Sketch Studio — Class 5 Drawing App</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-badge">Class 5</span>
+      <h1 class="brand-title" id="appTitle">Super Sketch Studio</h1>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn" id="themeToggleBtn" aria-label="Toggle color theme">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark Mode</span>
+      </button>
+      <button type="button" class="btn btn-success" id="saveBtn">Save PNG</button>
+    </div>
+  </header>
+
+  <main class="app-workspace">
+    <aside class="panel" aria-label="Reference Picture Guide">
+      <div class="panel-heading">
+        <h2 class="panel-title">Look &amp; Draw Reference</h2>
+        <span class="source-pill" id="sourceBadge">Openverse</span>
+      </div>
+
+      <div class="source-selector" role="group" aria-label="Picture source">
+        <button type="button" class="btn source-option active" data-source="openverse" aria-pressed="true">Openverse search</button>
+        <button type="button" class="btn source-option" data-source="local" aria-pressed="false">Upload from device</button>
+      </div>
+
+      <form class="image-search" id="imageSearchForm">
+        <label for="imageSearchInput">Find a picture</label>
+        <div class="image-search-row">
+          <input id="imageSearchInput" type="search" maxlength="100" placeholder="temple, bird, peacock, lion" required />
+          <button type="submit" class="btn btn-primary" id="imageSearchBtn">Search</button>
+        </div>
+        <p class="search-status" id="imageSearchStatus" role="status" aria-live="polite">Search openly licensed pictures by name.</p>
+      </form>
+
+      <div class="local-image-controls" id="localImageControls" hidden>
+        <p class="search-status" id="localImageStatus" role="status" aria-live="polite">Choose an image from your device. It will not be uploaded.</p>
+        <label class="btn local-image-btn" for="localImageInput">Choose picture from device</label>
+        <input id="localImageInput" class="visually-hidden" type="file" accept="image/*" />
+      </div>
+
+      <div class="ref-stage">
+        <img id="refImage" src="" alt="Reference picture to draw" />
+      </div>
+
+      <div class="ref-meta">
+        <h3 class="ref-name" id="refTitle">Search for a picture to get started</h3>
+        <p class="ref-attribution" id="refAttribution"></p>
+      </div>
+
+      <div class="gallery-strip" id="galleryStrip" role="list"></div>
+    </aside>
+
+    <section class="studio-column" aria-label="Drawing Workspace">
+      <div class="panel toolbar">
+        <div class="toolbar-row">
+          <div class="tool-group" role="group" aria-label="Drawing tools">
+            <button type="button" class="tool-btn active" data-tool="marker">✏️ Marker</button>
+            <button type="button" class="tool-btn" data-tool="brush">🖌️ Brush</button>
+            <button type="button" class="tool-btn" data-tool="rainbow">🌈 Rainbow</button>
+            <button type="button" class="tool-btn" data-tool="spray"> Spray</button>
+            <button type="button" class="tool-btn" data-tool="stamp">⭐ Stamp</button>
+            <button type="button" class="tool-btn" data-tool="eraser">🧽 Eraser</button>
+          </div>
+
+          <div class="tool-group" role="group" aria-label="Canvas actions">
+            <button type="button" class="btn" id="traceToggleBtn" aria-pressed="false">👁️ Trace: Off</button>
+            <button type="button" class="btn" id="undoBtn">↩️ Undo</button>
+            <button type="button" class="btn btn-danger-outline" id="clearBtn">🗑️ Clear</button>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="tool-group" id="sizeGroup" role="group" aria-label="Pen size"></div>
+          <div class="palette-row" id="paletteRow" role="group" aria-label="Colors"></div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="stamp-row" id="stampRow" role="group" aria-label="Fun stickers"></div>
+          <span class="status-bar" id="statusText">Ready to draw!</span>
+        </div>
+      </div>
+
+      <div class="canvas-card">
+        <div class="canvas-frame">
+          <img id="traceOverlay" class="trace-overlay" src="" alt="Tracing helper overlay" />
+          <canvas id="drawingCanvas" width="900" height="600"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
